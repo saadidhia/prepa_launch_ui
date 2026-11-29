@@ -30,6 +30,7 @@ export const adminApi = {
   getCandidatesPerMonth,
   getTopChronometerUsers,
   getUserActivity,
+  getUserActivityDetails,
   exportUsersCSV
 }
 
@@ -265,6 +266,15 @@ function getTopChronometerUsers(admin) {
 
 function getUserActivity(admin) {
   return instance.get('/api/admin/users/activity', {
+    headers: {
+      'Authorization': bearerAuth(admin),
+      'Content-type': 'application/json'
+    }
+  })
+}
+
+function getUserActivityDetails(admin, userId, type) {
+  return instance.get(`/api/admin/users/${userId}/activity/${type}`, {
     headers: {
       'Authorization': bearerAuth(admin),
       'Content-type': 'application/json'

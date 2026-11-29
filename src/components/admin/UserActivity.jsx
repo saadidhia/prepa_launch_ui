@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
     Box, Grid, Paper, Typography, Chip, TextField, MenuItem, Table, TableBody, TableCell,
-    TableContainer, TableHead, TableRow, TableSortLabel, TablePagination, Tooltip, CircularProgress,
+    TableContainer, TableHead, TableRow, TableSortLabel, TablePagination, Tooltip, CircularProgress, Link,
 } from "@mui/material";
 import { adminApi } from "../../apis/adminApi";
+import { UserActivityDetailsDialog } from "./UserActivityDetailsDialog";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -50,6 +51,18 @@ function formatHours(seconds) {
     return h > 0 ? `${h} h ${m} min` : `${m} min`;
 }
 
+// Counter shown as a link that opens the list of items behind it (disabled when 0)
+function CountLink({ value, onClick }) {
+    if (!value) return <>{value || 0}</>;
+    return (
+        <Tooltip title="Show details">
+            <Link component="button" variant="body2" underline="hover" fontWeight={600} onClick={onClick}>
+                {value}
+            </Link>
+        </Tooltip>
+    );
+}
+
 const COLUMNS = [
     { id: 'name', label: 'User', sortValue: u => (u.name || u.username || '').toLowerCase() },
     { id: 'status', label: 'Status', sortValue: u => ['ONLINE', 'ACTIVE', 'OCCASIONAL', 'INACTIVE', 'NEVER'].indexOf(u.status) },
@@ -78,6 +91,7 @@ export function UserActivity({ admin }) {
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(25);
     const [now] = useState(() => Date.now());
+    const [details, setDetails] = useState(null); // { user, type }
 
     useEffect(() => {
         adminApi.getUserActivity(admin)
@@ -222,12 +236,12 @@ export function UserActivity({ admin }) {
                                                 </Tooltip>
                                             </TableCell>
                                             <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>{formatHours(u.studySeconds)}</TableCell>
-                                            <TableCell align="right">{u.studySessions}</TableCell>
-                                            <TableCell align="right">{u.quizAttempts}</TableCell>
-                                            <TableCell align="right">{u.pdfsOpened}</TableCell>
-                                            <TableCell align="right">{u.messagesSent}</TableCell>
-                                            <TableCell align="right">{u.agendaItems}</TableCell>
-                                            <TableCell align="right">{u.cards}</TableCell>
+                                            <TableCell align="right"><CountLink value={u.studySessions} onClick={() => setDetails({ user: u, type: 'studySessions' })} /></TableCell>
+                                            <TableCell align="right"><CountLink value={u.quizAttempts} onClick={() => setDetails({ user: u, type: 'quizAttempts' })} /></TableCell>
+                                            <TableCell align="right"><CountLink value={u.pdfsOpened} onClick={() => setDetails({ user: u, type: 'pdfsOpened' })} /></TableCell>
+                                            <TableCell align="right"><CountLink value={u.messagesSent} onClick={() => setDetails({ user: u, type: 'messagesSent' })} /></TableCell>
+                                            <TableCell align="right"><CountLink value={u.agendaItems} onClick={() => setDetails({ user: u, type: 'agendaItems' })} /></TableCell>
+                                            <TableCell align="right"><CountLink value={u.cards} onClick={() => setDetails({ user: u, type: 'cards' })} /></TableCell>
                                             <TableCell sx={{ whiteSpace: 'nowrap' }}>{u.registeredOn || '—'}</TableCell>
                                             <TableCell sx={{ whiteSpace: 'nowrap' }}>{u.expiresOn || '—'}</TableCell>
                                         </TableRow>
@@ -252,6 +266,12 @@ export function UserActivity({ admin }) {
                     </>
                 )}
             </Box>
+            <UserActivityDetailsDialog
+                admin={admin}
+                user={details?.user}
+                type={details?.type}
+                onClose={() => setDetails(null)}
+            />
         </Paper>
     );
 }
