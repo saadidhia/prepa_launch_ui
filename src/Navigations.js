@@ -15,6 +15,7 @@ import { Concours } from './components/user/Concours'
 import { ArchiveCards } from './components/admin/ArchiveCards'
 import { CreateBook } from './components/admin/createBook'
 import { Books } from './components/admin/Books'
+import { FileManager } from './components/admin/FileManager'
 import Chronometer  from './components/user/chronometer'
 import { UsersStat } from './components/admin/UsersStat'
 import { ActivityStats } from './components/admin/ActivityStats'
@@ -164,6 +165,12 @@ const navigations = [
         text: "الكتب",
         link: "books",
         component: Books,
+        role: "admin"
+    },
+    {
+        text: "إدارة الملفات",
+        link: "files-admin",
+        component: FileManager,
         role: "admin"
     },
     {
